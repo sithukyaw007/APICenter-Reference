@@ -19,12 +19,18 @@ echo "Installing the APIC Analyzer..."
 
 # Create a new directory for the analyzer
 ANALYZER_NAME="$AZURE_ENV_NAME-analyzer"
-mkdir -p "$REPOSITORY_ROOT/$ANALYZER_NAME"
 
-pushd "$REPOSITORY_ROOT/$ANALYZER_NAME"
-
-# Initialize the analyzer
-azd init -e $AZURE_ENV_NAME --template Azure/APICenter-Analyzer --branch preview
+# Check if analyzer directory already exists and has been initialized
+if [ -d "$REPOSITORY_ROOT/$ANALYZER_NAME" ] && [ -f "$REPOSITORY_ROOT/$ANALYZER_NAME/azure.yaml" ]; then
+    echo "Analyzer directory already exists and is initialized. Skipping initialization."
+    pushd "$REPOSITORY_ROOT/$ANALYZER_NAME"
+else
+    mkdir -p "$REPOSITORY_ROOT/$ANALYZER_NAME"
+    pushd "$REPOSITORY_ROOT/$ANALYZER_NAME"
+    
+    # Initialize the analyzer
+    azd init -e $AZURE_ENV_NAME --template Azure/APICenter-Analyzer --branch preview
+fi
 
 # Set the environment variables
 azd env set AZURE_LOCATION $AZURE_API_CENTER_LOCATION
